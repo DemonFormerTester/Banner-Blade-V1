@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Banner &amp; Blade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+
+<div id="hud" hidden>
+  <div id="obj-marks"></div>
+  <div class="hud-top">
+    <div class="sb-side" id="team-l"><div class="sb-row"><div class="sb-bar"><i class="tb-fill"></i></div><span class="sb-orb"></span><span class="tb-count"></span></div><div class="tb-tickets"></div></div>
+    <div id="timer">0:00</div>
+    <div class="sb-side right" id="team-r"><div class="sb-row"><span class="tb-count"></span><span class="sb-orb"></span><div class="sb-bar"><i class="tb-fill"></i></div></div><div class="tb-tickets"></div></div>
+    <div id="flag-row"></div>
+    <div id="objective"></div>
+    <div id="surv-hud" hidden></div>
+    <div id="mission-hud" hidden></div>
+  </div>
+  <div id="banner"></div>
+  <div class="hud-right">
+    <canvas id="minimap" width="220" height="220"></canvas>
+    <div id="secrets"></div>
+    <div id="killfeed"></div>
+  </div>
+  <div id="notices"></div>
+  <div id="crosshair" class="crosshair">
+    <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+      <circle id="draw-ring" cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="113" stroke-dashoffset="113" transform="rotate(-90 20 20)"/>
+      <circle class="ch-dot" cx="20" cy="20" r="2.2" fill="currentColor" stroke="rgba(0,0,0,0.75)" stroke-width="1"/>
+      <path class="ch-lines ch-shadow" d="M20 6v8M20 26v8M6 20h8M26 20h8" stroke="rgba(0,0,0,0.6)" stroke-width="3.6" stroke-linecap="round"/>
+      <path class="ch-lines" d="M20 6v8M20 26v8M6 20h8M26 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div id="hitmark" class="hitmark"></div>
+    <div id="hitmark-label"></div>
+  </div>
+  <div id="engine-sight" hidden><b id="engine-range"></b><i id="engine-note"></i></div>
+  <div id="lead-mark" hidden></div>
+  <div id="stun-icons"></div>
+  <div id="wound-icons"></div>
+  <div id="captive-card" hidden><b>You are taken prisoner</b><span class="cc-sub">Your army may come to free you.</span>
+    <div class="cc-row"><button type="button" class="btn" id="cap-switch">Switch soldier <kbd>Enter</kbd></button><button type="button" class="btn" id="cap-wait">Wait to be freed</button></div>
+    <span class="cc-wait">Waiting to be freed · <kbd>Enter</kbd> switch soldier</span></div>
+  <div id="prompt" hidden></div>
+  <div id="vitals">
+    <div class="ring-wrap">
+      <svg class="hp-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="26"/><circle id="hp-arc" class="ring-hp" cx="32" cy="32" r="26"/></svg>
+      <svg class="ring-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.3l7.6 2.6c.4 7.4-2.3 13.2-7.6 16.8C6.7 18.1 4 12.3 4.4 4.9z" fill="currentColor"/></svg>
+      <svg class="ring-icon skull" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M12 2.6c-4.6 0-7.9 3.1-7.9 7.5 0 2.5 1.1 4.3 2.9 5.4v3.2c0 .8.6 1.4 1.4 1.4h.9v-2.2h1.5v2.2h2.4v-2.2h1.5v2.2h.9c.8 0 1.4-.6 1.4-1.4v-3.2c1.8-1.1 2.9-2.9 2.9-5.4 0-4.4-3.3-7.5-7.9-7.5zM8.7 13.7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm6.6 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM12 13.9l-1.1 2h2.2z"/></svg>
+    </div>
+    <span id="hp-text">100</span>
+  </div>
+  <div id="status-icons"></div>
+  <div id="ammo-type"></div>
+  <div id="slots"></div>
+  <div id="gadgets"></div>
+  <div id="killtags"></div>
+  <div id="nametags"></div>
+  <div id="chat" hidden><ol id="chat-log"></ol><input id="chat-in" maxlength="80" autocomplete="off" placeholder="Say something (Enter to send)" aria-label="Chat" hidden></div>
+  <div id="net-status" hidden></div>
+  <div id="phrases" hidden></div>
+  <div id="net-stats" hidden></div>
+  <div id="orders-menu" hidden></div>
+  <div id="company" hidden></div>
+  <div id="dmgdir"></div>
+  <div id="vignette"></div>
+  <div id="countdown" hidden></div>
+  <div id="deathscreen" hidden>
+    <div id="death-text"></div>
+    <div id="death-by"></div>
+    <div class="death-timer"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dt-bg" cx="20" cy="20" r="16"/><circle id="death-ring" class="dt-ring" cx="20" cy="20" r="16"/></svg><span id="death-num"></span></div>
+    <div id="death-sub"></div>
+  </div>
+  <div id="fade"></div>
+  <div id="scoreboard" hidden></div>
+  <div id="fps" hidden></div>
+  <div id="help-hint">X orders · Tab scoreboard · P pause</div>
+</div>
+
+
+<div id="touch" hidden></div>
+<div id="rotate-hint"><div><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 40c6 4 26 4 32 0m0 0l-4-3m4 3l-3 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Turn your device sideways to fight</p></div></div>
+
+
+<section id="menu" class="screen">
+  <div class="menu-wrap">
+    <header class="title-block">
+      <div class="eyebrow">A medieval battle sandbox</div>
+      <h1>Banner <span class="amp">&amp;</span> Blade</h1>
+      <p class="tagline">Raise two armies, choose the field, and fight in the press of steel yourself.</p>
+      <div class="menu-rank" id="menu-rank"></div>
+    </header>
+    <nav class="menu-actions">
+      <button class="btn primary big" id="btn-custom">Custom Battle</button>
+      <button class="btn big" id="btn-mp">Multiplayer</button>
+      <small id="mp-off" class="mp-off" hidden>Not available in this view</small>
+      <button class="btn big" id="btn-quick">Quick Battle</button>
+      <button class="btn big" id="btn-warband">Warband</button>
+      <button class="btn big" id="btn-missions" title="Raids, rescues and last stands, each with its own goals">Missions</button>
+      <button class="btn big" id="btn-yard" title="New to the game? Walk through moving, fighting, the bow, riding and every order to your men, step by step. Single player.">Training Yard</button>
+      <button class="btn big" id="btn-arena" title="Practise blocking, archery and mounted attacks, and add training enemies. Single player only.">Practice Arena <small class="arena-sp">single player</small></button>
+      <button class="btn" id="btn-armoury">Armoury</button>
+      <button class="btn" id="btn-chronicle">Scene Gallery</button>
+      <button class="btn" id="btn-controls">Controls</button>
+      <button class="btn" id="btn-settings">Settings</button>
+    </nav>
+    <div class="menu-diff-wrap"><span class="label">Difficulty</span><div id="menu-diff"></div></div>
+    <div class="menu-foot">
+      <div class="crest c0" title="Gules, a cross Or"><span>Crimson Order</span><em>By Oath and Iron</em></div>
+      <div class="vs">versus</div>
+      <div class="crest c1" title="Azure, three bars wavy Argent"><span>Azure Legion</span><em>The Tide Holds</em></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="mp" class="screen" hidden>
+  <div class="mp-wrap">
+    <header class="mp-head"><h2>Multiplayer</h2><button class="btn ghost" id="mp-back">← Back</button></header>
+    <div class="mp-tabs" id="mp-tabs" role="tablist" hidden>
+      <button class="mp-tab on" id="mp-t-open" role="tab" aria-selected="true">Play online (anyone)</button>
+      <button class="mp-tab" id="mp-t-claude" role="tab" aria-selected="false">Claude friends</button>
+    </div>
+    <p id="mp-via" class="mp-via" hidden></p>
+    <div class="mp-intro" id="mp-intro" hidden><ol id="mp-intro-text"></ol><button class="btn small ghost" id="mp-intro-ok">Got it</button></div>
+    <label id="mp-nick-row" class="mp-nick"><span>Your name</span><input id="mp-nick" maxlength="14" autocomplete="nickname" spellcheck="false" placeholder="Type your name"></label>
+    <button class="btn primary big mp-now" id="mp-link" hidden></button>
+    <button class="btn primary big mp-now" id="mp-pub"><b>Play online</b><small id="mp-pub-n"></small></button>
+    <p id="mp-msg" class="mp-msg" role="status"></p>
+    <button class="btn" id="mp-again" hidden></button>
+    <div class="mp-row">
+      <button class="btn big" id="mp-now" title="A game of your own: you get a code and a link to send">Invite friends</button>
+      <button class="btn big" id="mp-host" title="Choose the battlefield, the mode and the armies">Host with options</button>
+      <label class="mp-code"><span>Join by code</span><input id="mp-code" maxlength="4" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="KQTM" aria-label="Game code"><button class="btn" id="mp-join">Join</button></label>
+    </div>
+    <button class="btn small" id="mp-alt" hidden></button>
+    <h3 class="mp-sub" id="mp-games-h">Open games</h3>
+    <ul id="mp-games" class="mp-games"></ul>
+    <footer class="mp-foot"><span id="mp-me"></span><span id="mp-here"></span></footer>
+  </div>
+</section>
+
+
+<section id="mpl" class="screen" hidden>
+  <div class="mp-wrap mpl-wrap">
+    <header class="mp-head"><h2>Game lobby</h2><span id="mpl-kind" class="mpl-kind"></span></header>
+    <div class="mpl-share">
+      <div class="mpl-codebox"><small>Game code</small><b id="mpl-code" class="mpl-bigcode"></b></div>
+      <div class="mpl-sharebtns"><button class="btn" id="mpl-copy">Copy code</button><button class="btn" id="mpl-link" hidden>Copy link</button></div>
+      <p id="mpl-howjoin" class="mpl-howjoin"></p>
+    </div>
+    <p id="mpl-hostnote" class="mp-msg" hidden>The battle runs on your computer. If you leave, another player hosts on.</p>
+    <div class="mpl-body">
+      <div class="mpl-setup" id="mpl-setup"></div>
+      <div class="mpl-side">
+        <div id="mpl-players" class="mpl-players"></div>
+        <div class="mpl-actions">
+          <button class="btn" id="mpl-switch">Switch side</button>
+          <button class="btn" id="mpl-kit">Kit</button>
+          <button class="btn" id="mpl-ready">Ready</button>
+        </div>
+        <label class="field check" id="mpl-one-row"><input type="checkbox" id="mpl-one"><span>Everyone on one side</span></label>
+        <div class="mpl-chat"><ol id="mpl-chatlog" aria-live="polite"></ol><form id="mpl-chatform"><input id="mpl-chatin" maxlength="80" autocomplete="off" placeholder="Say something" aria-label="Chat"><button class="btn">Send</button></form></div>
+      </div>
+    </div>
+    <footer class="mpl-foot"><button class="btn danger" id="mpl-leave">Leave</button><button class="btn primary big" id="mpl-start">Start battle</button></footer>
+  </div>
+</section>
+
+<section id="chronicle" class="screen modal" hidden><div class="modal-card wide"><h2>Scene Gallery</h2><video id="scene-video" controls playsinline hidden></video><div id="scene-list"></div><button class="btn" id="gallery-back">Back</button></div></section>
+
+<section id="arena" class="screen modal" hidden>
+  <div class="modal-card wide arena-card">
+    <h2>Practice Arena</h2>
+    <p class="arena-note">Single player only. Hollowmere practice ground: nothing is won or lost here, and your kit and purse stay as they are.</p>
+    <div class="arena-stations" id="ar-stations"></div>
+    <div class="arena-row" id="ar-bows"><span class="label">Archery rack</span></div>
+    <div class="arena-row" id="ar-lance"><span class="label">Mounted lane</span></div>
+    <div class="arena-row arena-foes"><span class="label">Training enemies</span>
+      <select id="ar-type" aria-label="Type"></select><select id="ar-diff" aria-label="Difficulty"></select><select id="ar-n" aria-label="How many"></select>
+      <button class="btn" id="ar-add">Add</button><button class="btn" id="ar-remove">Remove all</button><span id="ar-count" class="arena-count"></span></div>
+    <p class="arena-tip" id="ar-tip"></p>
+    <footer class="arena-foot"><button class="btn primary" id="ar-resume">Resume (P)</button><button class="btn" id="ar-menu">Back to menu</button><button class="btn primary" id="ar-battle" hidden>To the battle</button><button class="btn" id="ar-setup">Set up a battle</button></footer>
+  </div>
+</section>
+<aside id="arena-tips" hidden></aside>
+<aside id="goal-card" hidden aria-live="polite"></aside>
+<aside id="trial-ui" hidden><span id="trial-hit" aria-live="polite"></span> <button class="btn" id="trial-exit">Back to armoury (B)</button></aside>
+<section id="armoury" class="screen modal" hidden><div class="modal-card wide"><h2>Armoury</h2>
+  <div id="gear-list" class="gear-shop"></div><p id="gs-wait" class="gs-note">Your knight appears here once the battle behind the menu has loaded.</p>
+  <h3 class="gs-h">Weapons</h3><p class="gs-note">Studied and bought with crowns. In single player they fight with the numbers below; online each fights as the free weapon it is built on, so nobody can buy an edge.</p><div id="shop-list"></div><button class="btn" id="shop-back">Back</button></div></section>
+
+<section id="warband" class="screen" hidden>
+  <div class="wb-wrap">
+    <header class="setup-head wb-head">
+      <button class="btn ghost" id="wb-back">← Back</button>
+      <h2>Your Warband</h2>
+      <div class="wb-purse" id="wb-purse"></div>
+    </header>
+    <div class="wb-body" id="wb-body"></div>
+  </div>
+</section>
+
+
+<section id="missions" class="screen" hidden>
+  <div class="wb-wrap">
+    <header class="setup-head wb-head">
+      <button class="btn ghost" id="ms-back">← Back</button>
+      <h2>Missions</h2>
+      <div></div>
+    </header>
+    <div id="ms-diff" class="ms-diff"></div>
+    <div class="ms-list" id="ms-list"></div>
+  </div>
+</section>
+
+
+<section id="setup" class="screen" hidden>
+  <div class="setup-wrap">
+    <header class="setup-head">
+      <button class="btn ghost" id="setup-back">← Back</button>
+      <h2>Custom Battle</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="field">Battlefield</button>
+        <button role="tab" class="tab" data-tab="armies">Armies</button>
+        <button role="tab" class="tab" data-tab="rules">Rules</button>
+        <button role="tab" class="tab" data-tab="loadout">Loadout</button>
+      </div>
+    </header>
+    <div class="setup-body">
+      <div class="pane" data-pane="field">
+        <div id="map-grid" class="map-grid"></div>
+        <div class="row-fields">
+          <label class="field"><span>Mode</span><select id="opt-mode"></select></label>
+          <label class="field" id="role-field"><span>Siege role</span><select id="opt-role"><option value="attack">Attack the walls</option><option value="defend">Defend the walls</option></select></label>
+          <label class="field"><span>Time of day</span><select id="opt-time"><option value="">Map default</option><option value="dawn">Dawn</option><option value="day">Midday</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
+          <label class="field"><span>Weather</span><select id="opt-weather"><option value="">Map default</option><option value="clear">Clear</option><option value="fog">Fog</option><option value="rain">Rain</option><option value="snow">Winter (snow)</option></select></label>
+        </div>
+        <p class="mode-note" id="mode-note"></p>
+      </div>
+      <div class="pane" data-pane="armies" hidden>
+        <div class="faction-pick">
+          <span class="label">Your banner</span>
+          <div class="fcards" id="opt-faction" role="radiogroup" aria-label="Your banner"></div>
+        </div>
+        <div class="army-cols">
+          <div class="army" id="army-a">
+            <h3>Your army</h3>
+            <label class="slider"><span>Soldiers <b id="v-allies"></b></span><input type="range" id="opt-allies" min="0" max="150" step="1"></label>
+            <div class="comp" data-side="A"></div>
+            <div class="comp-sum" id="sum-A"></div>
+            <div class="comp-sum" id="cmd-A"></div>
+            <p class="last-advice" id="last-advice" hidden></p>
+          </div>
+          <div class="army" id="army-e">
+            <h3>Enemy army</h3>
+            <label class="slider"><span>Soldiers <b id="v-enemies"></b></span><input type="range" id="opt-enemies" min="1" max="150" step="1"></label>
+            <div class="comp" data-side="E"></div>
+            <div class="comp-sum" id="sum-E"></div>
+          </div>
+        </div>
+        <div class="row-fields">
+          <label class="field check"><input type="checkbox" id="opt-horses" checked><span>Horses on the battlefield</span></label>
+          <label class="slider small"><span>Free horses <b id="v-free"></b></span><input type="range" id="opt-free" min="0" max="20" step="1"></label>
+          <div class="field diff-field"><span>Difficulty</span><div id="opt-diff"></div></div>
+        </div>
+        <p class="perf-note" id="perf-note"></p>
+      </div>
+      <div class="pane" data-pane="rules" hidden>
+        <div class="rules-grid">
+          <label class="slider"><span>Ragdoll bounce <b id="v-bounce"></b></span><input type="range" id="opt-bounce" min="0" max="100" step="5"><em>How much fallen soldiers bounce and tumble.</em></label>
+          <label class="slider"><span>Knockback <b id="v-knock"></b></span><input type="range" id="opt-knock" min="50" max="300" step="10"><em>Force of hits, kicks, charges and explosions.</em></label>
+          <label class="slider"><span>Damage <b id="v-dmg"></b></span><input type="range" id="opt-dmg" min="50" max="200" step="10"><em>Scales all damage dealt in battle.</em></label>
+          <label class="slider"><span>Gravity <b id="v-grav"></b></span><input type="range" id="opt-grav" min="30" max="150" step="5"><em>Lower it for floaty jumps and arrows.</em></label>
+          <label class="slider"><span>Conquest morale <b id="v-tickets"></b></span><input type="range" id="opt-tickets" min="0" max="400" step="10"><em>Starting morale per side in Conquest; holding more flags drains the enemy's. Lives are always infinite. 0 picks automatically.</em></label>
+          <label class="slider"><span>Kill target <b id="v-kills"></b></span><input type="range" id="opt-kills" min="0" max="600" step="10"><em>Kills an army needs to win a Pitched Battle. 0 picks automatically: three for every soldier in the smaller army.</em></label>
+          <label class="slider"><span>Time limit <b id="v-timelimit"></b></span><input type="range" id="opt-timelimit" min="0" max="40" step="1"><em>Minutes. 0 means no limit (Siege defaults to 12).</em></label>
+          <label class="slider"><span>Bodies kept <b id="v-bodies"></b></span><input type="range" id="opt-bodies" min="20" max="300" step="10"><em>Older fallen soldiers are cleared beyond this.</em></label>
+        </div>
+        <div class="row-fields checks">
+          <label class="field check"><input type="checkbox" id="opt-ballistas" checked><span>Ballistas</span></label>
+          <label class="field check"><input type="checkbox" id="opt-ff"><span>Friendly fire</span></label>
+          <label class="field check"><input type="checkbox" id="opt-factions" checked><span>Faction soldiers and traits</span></label>
+          <label class="field check" title="Some who fall lie wounded: finish them, or tend your own"><input type="checkbox" id="opt-wounded" checked><span>Wounded and surgeons</span></label>
+          <label class="field check" title="Your companions fight beside you (recruit and equip them from Warband on the main menu)"><input type="checkbox" id="opt-warband" checked><span>Your warband</span></label>
+          <label class="field check" title="Men who yield or lie wounded can be taken prisoner, escorted to a pen or the cells, and freed"><input type="checkbox" id="opt-capture" checked><span>Prisoners and capture</span></label>
+          <label class="field check" title="Hold E on a bound prisoner in sight of his comrades to execute him: their army loses morale, but those who saw it will not yield to you and fight harder, and your renown for the battle is cut. Needs Prisoners."><input type="checkbox" id="opt-exec" checked><span>Executions</span></label>
+          <label class="field check" title="Each army's lord takes the field behind his line, with his standard-bearer and bodyguard. Men near him fight harder; if he falls his army is shaken. Not in Survival or the missions."><input type="checkbox" id="opt-lords" checked><span>Lords in the field</span></label>
+          <label class="field" title="For everyone in the battle. Full: blood, and blades that take off a head or an arm or run a man through. Reduced: nothing is cut off, no point shows out of a man's back, little blood. Off: no blood at all."><span>Graphic effects</span><select id="opt-graphic"><option value="full">Full</option><option value="reduced">Reduced</option><option value="off">Off</option></select></label>
+        </div>
+        <div class="row-fields checks ev-checks">
+          <label class="field check"><input type="checkbox" id="opt-events" checked><span>Map events</span></label>
+          <em class="ev-note">Reinforcements, burning gates and falling bridges</em>
+          <div class="ev-sub">
+            <label class="field check"><input type="checkbox" id="opt-ev-reinf" checked><span>Reinforcements</span></label>
+            <label class="field check"><input type="checkbox" id="opt-ev-fire" checked><span>Gate fires</span></label>
+            <label class="field check"><input type="checkbox" id="opt-ev-bridge" checked><span>Falling bridges</span></label>
+          </div>
+          <label class="field check"><input type="checkbox" id="opt-traps" checked><span>Traps</span></label>
+          <em class="ev-note">Map traps, rigged bridges, and soldiers who set traps</em>
+        </div>
+      </div>
+      <div class="pane" data-pane="loadout" hidden>
+        <div id="loadout-editor"></div>
+      </div>
+    </div>
+    <footer class="setup-foot">
+      <div class="summary" id="setup-summary"></div>
+      <button class="btn big" id="btn-practise" title="The practice arena first, then straight into this battle">Practise first</button>
+      <button class="btn primary big" id="btn-start">Begin Battle</button>
+    </footer>
+  </div>
+</section>
+
+
+<section id="loadout-modal" class="screen modal" hidden>
+  <div class="modal-card wide">
+    <h2>Change loadout</h2>
+    <div id="loadout-editor-2"></div>
+    <div class="modal-actions"><button class="btn" id="lo-cancel">Cancel</button><button class="btn primary" id="lo-deploy">Deploy</button></div>
+  </div>
+</section>
+
+
+
+<section id="deploy" hidden>
+  <div class="dp-card"><div class="dp-kicker" id="dp-mode"></div><h2 id="dp-map"></h2><p id="dp-side" class="side-line"></p><p id="dp-goal"></p><p id="dp-ch" class="dp-ch"></p></div>
+  <div id="dp-marks"></div>
+  <div class="dp-bar">
+    <div id="dp-loadout" class="dp-slots"></div>
+    <button id="dp-battle" class="dp-go">Battle</button>
+  </div>
+  <div class="dp-hint"><span class="mouse-only">Click a slot to change your kit · Enter or Space to fight</span><span class="touch-only">Tap a slot to change your kit</span></div>
+</section>
+
+<section id="loading" class="screen" hidden>
+  <div class="loading-card">
+    <div class="eyebrow" id="load-map"></div>
+    <p id="load-side" class="side-line"></p>
+    <h2 id="load-title">Preparing the field</h2>
+    <div class="load-bar"><i id="load-fill"></i></div>
+    <p id="load-tip" class="tip"></p>
+  </div>
+</section>
+
+
+<section id="pause" class="screen modal" hidden>
+  <div class="modal-card">
+    <h2>Paused</h2>
+    <div class="pause-actions">
+      <button class="btn primary" id="p-resume">Resume</button>
+      <button class="btn" id="p-report">Battle so far</button>
+      <button class="btn" id="p-loadout">Change loadout</button>
+      <button class="btn" id="p-controls">Controls</button>
+      <button class="btn" id="p-settings">Settings</button>
+      <button class="btn" id="p-restart">Restart battle</button>
+      <button class="btn danger" id="p-quit">Leave battle</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="surv-pick" class="screen modal" hidden>
+  <div class="modal-card sv-pick">
+    <div class="eyebrow" id="sv-held"></div>
+    <h2>Choose an upgrade</h2>
+    <div class="sv-cards" id="sv-cards"></div>
+    <p class="sv-best" id="sv-best"></p>
+  </div>
+</section>
+
+
+<section id="end" class="screen modal" hidden>
+  <div class="modal-card end-card">
+    <header class="end-head">
+      <div class="end-titles"><h2 id="end-title">Victory</h2><div class="eyebrow" id="end-reason"></div></div>
+      <div class="end-tabs" role="tablist">
+        <button role="tab" class="end-tab" data-end-tab="result">Result</button>
+        <button role="tab" class="end-tab" data-end-tab="timeline">Timeline</button>
+        <button role="tab" class="end-tab" data-end-tab="casualties">Casualties</button>
+      </div>
+      <p class="end-why" id="end-why"></p>
+    </header>
+    <div class="end-body" id="end-body" data-tab="result">
+      <div class="end-pane" data-end-pane="result">
+        <div class="end-surv" id="end-surv" hidden></div>
+        <div class="end-surv end-mission" id="end-mission" hidden></div>
+        <h3>Your battle</h3>
+        <dl class="end-stats" id="end-stats"></dl>
+        <p class="end-fell" id="end-fell"></p>
+        <div class="end-renown" id="end-renown"></div>
+        <div class="end-warband" id="end-warband"></div>
+      </div>
+      <div class="end-pane" data-end-pane="timeline" id="end-timeline"></div>
+      <div class="end-pane" data-end-pane="casualties"><div id="end-cas"></div><div class="end-top" id="end-top"></div></div>
+    </div>
+    <div class="pause-actions row end-foot">
+      <button class="btn primary" id="e-lobby" hidden>Back to the lobby</button>
+      <button class="btn primary" id="e-again">Fight again</button>
+      <button class="btn" id="e-setup">Change battle</button>
+      <button class="btn" id="e-menu">Main menu</button>
+      <button class="btn primary" id="e-back">Back</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="controls" class="screen modal" hidden>
+  <div class="modal-card wide">
+    <h2>Controls</h2>
+    <div class="controls-grid">
+      <div><h4>Movement</h4><dl>
+        <dt>W A S D</dt><dd>Move</dd><dt>Shift</dt><dd>Run as long as you like (attack, kick, block and shoot without slowing down)</dd><dt>Space</dt><dd>Jump</dd><dt>Z</dt><dd>Crouch</dd><dt>Mouse</dt><dd>Look and steer</dd><dt>V</dt><dd>Switch first / third person</dd><dt>F3</dt><dd>Hide the interface</dd>
+      </dl></div>
+      <div><h4>Combat</h4><dl>
+        <dt>Left mouse</dt><dd>Attack (hold for a heavy blow, or to draw a bow)</dd><dt>Right mouse</dt><dd>Block, or aim with ranged weapons. Keep holding it and click left mouse to strike straight out of your guard</dd>
+        <dt>F</dt><dd>Kick (breaks guards). Attack straight after and the swing comes at once. With your guard up it shoves: shield, haft, hilt, or an axe's hook and pull</dd><dt>Three blows in a row</dt><dd>Press W on the third for your weapon's special: lunge, great cleave, hook and pull, crushing blow, whirl, uppercut, or the murder stroke at a man in plate</dd><dt>Strike as you stop a blow</dt><dd>A riposte, quicker than any other blow</dd><dt>A or D with a blow</dt><dd>Strikes from that side. Raise your guard as a blow is drawn back to feint</dd><dt>Middle mouse / Q</dt><dd>Throw knives, axes, fire pots or bombs</dd><dt>G</dt><dd>Hurl your melee weapon</dd><dt>T / wheel</dt><dd>Switch arrow type</dd>
+      </dl></div>
+      <div><h4>Equipment</h4><dl>
+        <dt>1 / 2</dt><dd>Sword and shield / bow (or whatever you chose in your loadout)</dd><dt>3 / 4</dt><dd>Use gadgets</dd><dt>E</dt><dd>Interact: horses, ballistas, levers, secret doors, pickups, barrels</dd><dt>R</dt><dd>Battle cry (rallies allies)</dd><dt>E at a wounded comrade</dt><dd>Tend him: hold still three seconds and he gets back up</dd>
+      </dl></div>
+      <div><h4>Battle</h4><dl>
+        <dt>X, then 1 to 0</dt><dd>Orders for your whole army: 1 follow me (its lord comes too), 2 hold the line, 3 charge, 4 retreat, 5 defend a flag, 6 focus fire on the enemy in your sights, 7 escort prisoners, 8 defend the point you look at, 9 regroup (stop chasing and form up again where most of them stand), 0 march to the marker on the map. L calls your lord to your side (again sends him back). Press Z, C or V first to speak only to your infantry, archers or cavalry, N to your warband; F for formations. The line under the tiles says what each one does. By mouse: the wheel picks an order, a click gives it, the middle button changes the group</dd><dt>5 6 7 8</dt><dd>Quick orders to everyone, no menu: follow, hold, defend, regroup</dd><dt>M</dt><dd>The battle map: click to place a marker, pick who goes (X Z C V N), Enter to march them there. The road they will take is drawn, with a warning when deep water, a shut gate or a fallen bridge is in the way</dd><dt>Tab</dt><dd>Scoreboard</dd><dt>P / Esc</dt><dd>Pause</dd><dt>On horseback</dt><dd>W to ride toward where you look, A/D to turn, Shift to gallop, E to dismount</dd>
+        <dt>Tip</dt><dd>Block just before a hit lands to parry. Look for loose stones, hay piles and boulders.</dd>
+      </dl></div>
+      <div class="controls-forms"><h4>Formations (X, then F, then a number)</h4><dl id="c-forms"></dl></div>
+      <div><h4>Water and ships</h4><dl>
+        <dt>Deep water</dt><dd>You swim: W A S D, Shift swims faster, C dives, Space rises. Watch the breath bar</dd><dt>E at a ship's wheel</dt><dd>Take the helm: A / D steer, W / S set the sails, click or Q / R fires a broadside, T changes the shot</dd>
+      </dl></div>
+      <div><h4>More keys</h4><dl>
+        <dt>E at a beaten foe</dt><dd>A finishing move (aim high, at the body, or down at a man on the ground)</dd><dt>F1</dt><dd>Play the battlefield flyover again</dd><dt>B</dt><dd>Leave the armoury's dummy trial</dd><dt>L when fallen</dt><dd>Change your kit before you rejoin</dd><dt>Enter / Space</dt><dd>On the overview before a battle: fight</dd>
+      </dl></div>
+      <div><h4>Phone or tablet</h4><dl>
+        <dt>Left thumb</dt><dd>Touch anywhere on the left to move; push to the edge to run</dd><dt>Drag</dt><dd>Anywhere else to look (dragging off the attack or block button turns too)</dd>
+        <dt>Buttons</dt><dd>Attack (hold for a heavy blow, or to draw a bow), block or aim, kick, jump, crouch, switch weapon, use, gadgets and throwables; pause, scoreboard, orders, map, view and battle cry along the top</dd><dt>Orders</dt><dd>Tap a chip at the bottom (everyone, infantry, archers, cavalry), then an order</dd>
+      </dl></div>
+      <div><h4>Gamepad</h4><dl>
+        <dt>Not yet</dt><dd>The game does not read gamepads or controllers yet. Play with keyboard and mouse, or touch on a phone or tablet</dd>
+      </dl></div>
+    </div>
+    <div class="modal-actions"><button class="btn primary" id="c-close">Close</button></div>
+  </div>
+</section>
+
+
+<section id="settings" class="screen modal" hidden>
+  <div class="modal-card">
+    <h2>Settings</h2>
+    <div class="settings-list">
+      <label class="slider"><span>Mouse sensitivity <b id="v-sens"></b></span><input type="range" id="s-sens" min="0.2" max="3" step="0.05"></label>
+      <label class="slider"><span>Field of view <b id="v-fov"></b></span><input type="range" id="s-fov" min="55" max="95" step="1"></label>
+      <label class="slider"><span>Volume <b id="v-vol"></b></span><input type="range" id="s-vol" min="0" max="1" step="0.05"></label>
+      <label class="slider"><span>Music <b id="v-music"></b></span><input type="range" id="s-music" min="0" max="1" step="0.05"></label>
+      <div class="field s-diff-wrap"><span>Difficulty</span><div id="s-diff"></div></div>
+      <label class="field"><span>View</span><select id="s-view"><option value="first">First person</option><option value="third">Third person</option></select></label>
+      <label class="field"><span>Graphics</span><select id="s-quality"><option value="auto">Auto (picks what runs well)</option><option value="ultra">Ultra (ambient occlusion, MSAA)</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="verylow">Very low (weakest computers)</option></select><em id="s-quality-note"></em></label>
+      <label class="field"><span>Resolution</span><select id="s-res"><option value="auto">Automatic (keeps it smooth)</option><option value="50">50%</option><option value="75">75%</option><option value="100">100% (native)</option><option value="150">150% (supersampled)</option></select><em id="s-res-note"></em></label>
+      <label class="field check"><input type="checkbox" id="s-invert"><span>Invert mouse Y</span></label>
+      <label class="field check"><input type="checkbox" id="s-fps"><span>Show frame rate</span></label>
+      <label class="field check" title="A short cinematic at the end of a battle and when a prisoner is executed. Any key, click or tap skips one."><input type="checkbox" id="s-cine" checked><span>Cutscenes</span></label>
+      <label class="field check" title="Off (the default): a cutscene you have already seen (or skipped) is not played again; a choice it asks for is still asked. On: every scene plays each time. The openings of a siege count once for each map. The gallery keeps the ones you have watched through."><input type="checkbox" id="s-cinerepeat"><span>Repeated cutscenes</span></label>
+      <label class="field" title="Before a battle the camera flies over the field and points out the objective and the main routes. Any key, click or tap skips it; F1 plays it again."><span>Battlefield flyover</span><select id="s-flyover"><option value="first">First time on each map</option><option value="always">Always</option><option value="never">Never</option></select></label>
+      <label class="field" title="What this screen shows, whatever the battle's own rule (the lower of the two is shown), in multiplayer too. Reduced: nothing is cut off, no point shows out of a man's back, little blood. Off: no blood at all."><span>Graphic effects</span><select id="s-graphic"><option value="full">Full</option><option value="reduced">Reduced</option><option value="off">Off</option></select></label>
+      <label class="field check" title="Your finishing moves (E on a dazed, fallen or beaten foe) cut to a short slow-motion view from the side. Never in multiplayer."><input type="checkbox" id="s-fincam" checked><span>Finisher camera</span></label>
+    </div>
+    <details id="save-options"><summary>Transfer saved progress</summary>
+      <p>Export on the old game page, then import on the new host. The file includes your kit, progression and recorded scenes.</p>
+      <button class="btn" id="save-export">Export save</button> <button class="btn" id="save-import">Import save</button> <button class="btn" id="save-copy">Copy as text</button> <button class="btn" id="save-paste">Paste text</button>
+      <div id="save-box" hidden><textarea id="save-text" rows="4" spellcheck="false" autocomplete="off" aria-label="Save text"></textarea><button class="btn" id="save-go">Copy</button> <button class="btn" id="save-cancel">Close</button></div>
+      <div id="save-ask" hidden><p id="save-q"></p><button class="btn primary" id="save-yes">Restore</button> <button class="btn" id="save-no">Cancel</button></div>
+      <input type="file" id="save-file" accept=".json,application/json" hidden>
+      <p id="save-status" role="status"></p>
+      <p>Older version? Drag <a id="old-save">Export Banner &amp; Blade save</a> to your bookmarks. Open the old game directly and use that bookmark there.</p>
+    </details>
+    <div class="modal-actions"><button class="btn primary" id="s-close">Done</button></div>
+  </div>
+</section>
+
+<div id="lock-hint" hidden>Click to fight</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
